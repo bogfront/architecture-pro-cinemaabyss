@@ -5,7 +5,7 @@ global:
 
 # Image pull secrets
 imagePullSecrets:
-  dockerconfigjson: ewoJImF1dGhzIjogewoJCSJnaGNyLmlvIjogewoJCQkiYXV0aCI6
+  dockerconfigjson: eyJhdXRocyI6eyJnaGNyLmlvIjp7ImF1dGgiOiJZbTluWm5KdmJuUTZaMmh3WHpnNGNIaFhjVTVEWVdWR1ZsSlhWSEE1V1ZjMldWZEpkRlppWVRBNFpESkNhRXc1ZUE9PSJ9fX0=
 # Database configuration
 database:
   host: postgres
