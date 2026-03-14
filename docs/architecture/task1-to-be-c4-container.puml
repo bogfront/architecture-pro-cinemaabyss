@@ -1,0 +1,83 @@
+@startuml
+' C4 Container-style diagram (self-contained, no external includes)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam packageStyle rectangle
+skinparam rectangle {
+  RoundCorner 10
+}
+
+title CinemaAbyss - To-Be Container Diagram
+
+actor "Пользователь" as User
+
+rectangle "CinemaAbyss Platform (Kubernetes)" as Platform {
+  rectangle "Ingress / Load Balancer\n<<Container>>\nKubernetes Ingress" as Ingress
+  rectangle "API Gateway / BFF\n<<Container>>\nNode.js\nЕдиная точка входа" as Gateway
+
+  package "Пользовательский домен" {
+    rectangle "Users Service\n<<Container>>\nПрофили и аутентификация" as Users
+    rectangle "Subscriptions Service\n<<Container>>\nУправление подписками" as Subs
+  }
+
+  package "Контентный домен" {
+    rectangle "Movies Service\n<<Container>>\nМетаданные, жанры, актеры, рейтинги" as Movies
+    rectangle "Favorites Service\n<<Container>>\nИзбранное пользователя" as Favorites
+  }
+
+  package "Платежный домен" {
+    rectangle "Payments Service\n<<Container>>\nПлатежи" as Payments
+    rectangle "Discounts Service\n<<Container>>\nСкидки и промокоды" as Discounts
+  }
+
+  package "Домен рекомендаций" {
+    rectangle "Recommendation Adapter\n<<Container>>\nACL к внешней reco системе" as RecoAdapter
+  }
+
+  rectangle "Events Service\n<<Container>>\nProducer/Consumer доменных событий" as Events
+
+  database "PostgreSQL\n<<ContainerDb>>\nРазделение по схемам/БД сервисов" as Postgres
+  database "Kafka\n<<ContainerDb>>\nАсинхронная шина событий" as Kafka
+  database "Redis\n<<ContainerDb>>\nКэш горячих данных" as Redis
+}
+
+cloud "Сторонняя рекомендательная система" as ExtReco
+cloud "Сервис лояльности" as ExtLoyalty
+cloud "Маркетплейсы" as ExtMarket
+cloud "Платежный провайдер" as ExtPay
+
+User --> Ingress : HTTPS
+Ingress --> Gateway : HTTPS
+
+Gateway --> Users : REST
+Gateway --> Subs : REST
+Gateway --> Movies : REST
+Gateway --> Favorites : REST
+Gateway --> Payments : REST
+Gateway --> Discounts : REST
+Gateway --> RecoAdapter : REST
+
+Users --> Events : domain events
+Subs --> Events : domain events
+Movies --> Events : domain events
+Favorites --> Events : domain events
+Payments --> Events : domain events
+Discounts --> Events : domain events
+Events <--> Kafka : publish / consume
+
+Users --> Postgres
+Subs --> Postgres
+Movies --> Postgres
+Favorites --> Postgres
+Payments --> Postgres
+Discounts --> Postgres
+
+Movies --> Redis : cache write/read
+Gateway --> Redis : cache read
+
+RecoAdapter --> ExtReco : HTTPS
+Discounts --> ExtLoyalty : REST
+Discounts --> ExtMarket : REST
+Payments --> ExtPay : HTTPS
+
+@enduml
